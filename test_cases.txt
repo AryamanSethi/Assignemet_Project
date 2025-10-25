@@ -1,0 +1,26 @@
+Sample Test Cases for Crypto Matching Engine:
+
+1. Limit Order Matching:
+   - Input: Submit a buy limit order for BTC/USD at price 50000, quantity 1.
+   - Existing: Sell limit order at 49900, quantity 1.
+   - Expected: No match (buy price < sell price). Order rests in book. BBO: bid=50000, ask=49900.
+
+2. Market Order Execution:
+   - Input: Submit a market buy order for BTC/USD, quantity 0.5.
+   - Existing: Sell limit order at 50000, quantity 1.
+   - Expected: Trade executed at 50000 for 0.5 BTC. Remaining sell order: 0.5 BTC. BBO updated.
+
+3. Partial Fill and Resting Order:
+   - Input: Submit a sell limit order for ETH/USD at price 3000, quantity 2.
+   - Existing: Buy limit order at 3100, quantity 1.
+   - Expected: Trade for 1 ETH at 3000. Remaining sell order rests at 3000 for 1 ETH. BBO: bid=3100, ask=3000.
+
+4. FOK Order Rejection:
+   - Input: Submit a FOK buy order for BTC/USD at price 51000, quantity 2.
+   - Existing: Only 1 BTC available at ask 50000.
+   - Expected: No trade, order rejected (must fill entirely or not at all).
+
+5. IOC Order Partial Fill:
+   - Input: Submit an IOC sell order for ETH/USD at price 2900, quantity 3.
+   - Existing: Buy orders totaling 1.5 ETH at 3000.
+   - Expected: Trade for 1.5 ETH at 2900, remaining 1.5 ETH canceled (immediate fill only).

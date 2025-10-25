@@ -1,0 +1,61 @@
+Crypto Matching Engine Functionality Summary
+
+Overview:
+This project implements a real-time crypto trading matching engine using FastAPI. It allows users to submit orders, matches them against existing orders in an order book, records trades, and broadcasts real-time updates via WebSockets. The system supports multiple order types and provides market data feeds.
+
+Key Components:
+
+1. Server (api/server.py):
+   - Built with FastAPI for handling HTTP requests and WebSocket connections.
+   - Endpoints:
+     - POST /order: Accepts order data (symbol, side, order_type, quantity, price) and processes it through the matching engine.
+     - WebSocket /ws/marketdata: Provides real-time best bid/offer (BBO) updates for symbols.
+     - WebSocket /ws/trades: Streams trade notifications.
+   - Features CORS middleware for cross-origin requests.
+   - Maintains lists of connected WebSocket clients for broadcasting.
+
+2. Matching Engine (engine/matching_engine.py):
+   - Core class that orchestrates order processing.
+   - Maintains a dictionary of OrderBook instances per symbol.
+   - Processes incoming orders by creating Order objects and matching them in the appropriate order book.
+   - Returns order ID, list of trades, and current BBO after processing.
+
+3. Order Book (engine/orderbook.py):
+   - Implements a limit order book using heaps for price levels and deques for FIFO order queues.
+   - Supports buy (bids) and sell (asks) sides.
+   - Matching logic:
+     - For buy orders: Matches against best asks if price conditions are met.
+     - For sell orders: Matches against best bids if price conditions are met.
+     - Handles partial fills and removes fully filled orders.
+   - Records trades with timestamps, trade IDs, prices, quantities, and order IDs.
+   - Provides BBO (best bid and ask prices).
+
+4. Order (engine/order.py):
+   - Dataclass representing an order with fields: order_id, symbol, side, order_type, price, quantity, remaining, timestamp.
+   - Supports order types: limit, market, ioc (immediate or cancel), fok (fill or kill).
+   - Factory method to create orders with UUIDs and timestamps.
+
+Order Types Supported:
+- Limit: Orders that rest in the book until matched or canceled.
+- Market: Orders that match immediately at the best available price.
+- IOC: Immediate or cancel - fills what it can immediately, cancels the rest.
+- FOK: Fill or kill - must be fully filled immediately or canceled entirely.
+
+Real-time Features:
+- Broadcasts trade updates to all connected trade WebSocket clients.
+- Broadcasts market data (BBO) updates to all connected market data WebSocket clients after each order processing.
+
+Dependencies:
+- FastAPI: For building the web API and WebSocket support.
+- Uvicorn: ASGI server for running the FastAPI application.
+
+How It Works:
+1. A client submits an order via POST /order with order details.
+2. The server creates an Order object and passes it to the MatchingEngine.
+3. The MatchingEngine retrieves or creates the OrderBook for the symbol.
+4. The OrderBook attempts to match the incoming order against resting orders.
+5. Any resulting trades are recorded and returned.
+6. The server broadcasts trade and market data updates to connected WebSocket clients.
+7. The response includes the order ID, trades, and current BBO.
+
+This system provides a basic but functional matching engine suitable for crypto trading simulations or small-scale exchanges.
